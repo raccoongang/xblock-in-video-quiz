@@ -42,9 +42,10 @@ an in-video-quiz xblock (from the list of advanced components)
 
 The `in-video-quiz block` **must** be edited as follows:
 
-- the video ID (short form of it) should be copied from the settings of the video and pasted into "Video ID" field.
-- the short form of problem ID(s) should be copied from the settings of the corresponding problem(s) and inserted
-into the dictionary-like JSON structure in the 'Problem Timemap' field (see the screenshot below).
+- the very last part of `Component Location ID` of the Video block (not the `Video ID`!) should be copied from the settings of the video and pasted into "Video ID" field.
+- the very last part of `Component Location ID` of the Problem block should be copied from the settings of the
+corresponding problem(s) and inserted into the dictionary-like JSON structure in the 'Problem Timemap' field (see the screenshot below).
+- blocks order within the Unit matters (`in-video-quiz block` must follow after the video block and problems / quizes).
 
 ![Studio xBlock Editor view](/doc/img/invquiz-editor.png)
 
