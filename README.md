@@ -1,5 +1,5 @@
-In Video Quiz XBlock |BS| |CA|
-==============================
+In Video Quiz XBlock ![BS] ![CA]
+================================
 
 This XBlock allows for edX components to be displayed to users inside of videos at specific time points.
 
@@ -10,9 +10,9 @@ Install the requirements into the python virtual environment of your
 ``edx-platform`` installation by running the following command from the
 root folder:
 
-.. code:: bash
-
-    $ pip install -r requirements.txt
+```
+$ pip install -r requirements.txt
+```
 
 Enabling in Studio
 ------------------
@@ -81,8 +81,6 @@ License
 The In Video Quiz XBlock is available under the AGPL Version 3.0 License.
 
 
-.. |BS| image:: https://travis-ci.org/Stanford-Online/xblock-in-video-quiz.svg
-  :target: https://travis-ci.org/Stanford-Online/xblock-in-video-quiz
+[BS]: https://travis-ci.org/Stanford-Online/xblock-in-video-quiz.svg
 
-.. |CA| image:: https://coveralls.io/repos/Stanford-Online/xblock-in-video-quiz/badge.svg?branch=master&service=github
-  :target: https://coveralls.io/github/Stanford-Online/xblock-in-video-quiz?branch=master
+[CA]: https://coveralls.io/repos/Stanford-Online/xblock-in-video-quiz/badge.svg?branch=master&service=github
