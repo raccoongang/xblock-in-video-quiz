@@ -1,7 +1,14 @@
 /* Javascript for InVideoQuizXBlock. */
 function InVideoQuizXBlock(runtime, element) {
     $('.in-video-quiz-block').closest('.vert').hide();
-    var videoId = $('.in-video-quiz-block').data('videoid');
+
+    // Getting ID and type of inserted video
+    // For default video player videoType = 'video'
+    // Type of the custom video_xblock is 'video_xblock'
+    var videoId = $('.in-video-quiz-block').data('videoid'),
+        videoType = $('.in-video-quiz-block').data('type'),
+        CUSTOM_VIDEO_XBLOCK = 'video_xblock';
+
     if (!videoId || !InVideoQuizXBlock.config.hasOwnProperty(videoId)) {
         return;
     }
@@ -44,6 +51,20 @@ function InVideoQuizXBlock(runtime, element) {
 
     function setUpStudentView(component) {
         var componentIsVideo = component.data('id').indexOf(videoId) !== -1;
+
+        // Default video player and custom video_xblock have different realizations
+        // Custom video_xblock is realized in iframe and using videoJS library.
+        // To support video_xblock has been added:
+        if (videoType === CUSTOM_VIDEO_XBLOCK) {
+            var $videoFrame = $("iframe[id$=" + videoId + "]").first();
+            $videoFrame.load(function () {
+                var $player = $videoFrame.contents().find("#video_player_" + videoId).first();
+                video = $player[0].player;
+                bindVideoEvents();
+            });
+        }
+
+        // Default video player is located inside div-element with class = 'video'
         if (componentIsVideo) {
             video = $('.video', component);
         } else {
@@ -57,9 +78,9 @@ function InVideoQuizXBlock(runtime, element) {
     }
 
     function getDimensions() {
-        var position = $('.tc-wrapper', video).position().top;
-        var height = $('.tc-wrapper', video).css('height');
-        var width = $('.tc-wrapper', video).css('width');
+        var position = $('.tc-wrapper', video).position(),
+            height = $('.tc-wrapper', video).css('height'),
+            width = $('.tc-wrapper', video).css('width');
         return {
           'top': position,
           'height': height,
@@ -96,14 +117,16 @@ function InVideoQuizXBlock(runtime, element) {
 
     // Bind In Video Quiz display to video time, as well as play and pause buttons
     function bindVideoEvents() {
-        var canDisplayProblem = true;
-        var intervalObject;
-        var resizeIntervalObject;
-        var problemToDisplay;
+        var canDisplayProblem = true,
+            intervalObject,
+            resizeIntervalObject,
+            problemToDisplay;
 
         video.on('play', function () {
-          videoState = videoState || video.data('video-player-state');
-
+          if (videoType !== CUSTOM_VIDEO_XBLOCK){
+              videoState = videoState || video.data('video-player-state');
+              video = videoState.videoPlayer;
+          }
           clearInterval(resizeIntervalObject);
 
           if (problemToDisplay) {
@@ -115,15 +138,21 @@ function InVideoQuizXBlock(runtime, element) {
           }
 
           intervalObject = setInterval(function () {
-            var videoTime = parseInt(videoState.videoPlayer.currentTime, 10);
+            if (videoType !== CUSTOM_VIDEO_XBLOCK){
+                // Default video player is HTMLMediaElement and it has `currentTime` property
+                videoTime = parseInt(video.currentTime, 10);
+            } else {
+                // Custom video_xblock is player instanse of the videoJS and it has `currentTime()` method
+                videoTime = parseInt(video.currentTime(), 10);
+            }
             var problemToDisplayId = problemTimesMap[videoTime];
             if (problemToDisplayId && canDisplayProblem) {
               $('.wrapper-downloads, .video-controls', video).hide();
               $('#seq_content .vert-mod .vert').each(function () {
                 var isProblemToDisplay = $(this).data('id').indexOf(problemToDisplayId) !== -1;
                 if (isProblemToDisplay) {
-                  problemToDisplay = $('.xblock-student_view', this)
-                  videoState.videoPlayer.pause();
+                  problemToDisplay = $('.xblock-student_view', this);
+                  video.pause();
                   resizeInVideoProblem(problemToDisplay, getDimensions());
                   problemToDisplay.show();
                   problemToDisplay.css({display: 'block'});
@@ -135,7 +164,10 @@ function InVideoQuizXBlock(runtime, element) {
         });
 
         video.on('pause', function () {
-          videoState = videoState || video.data('video-player-state');
+          if (videoType !== CUSTOM_VIDEO_XBLOCK) {
+              videoState = videoState || video.data('video-player-state');
+              video = videoState.videoPlayer;
+          }
           clearInterval(intervalObject);
           if (problemToDisplay) {
             resizeIntervalObject = setInterval(function () {
@@ -147,7 +179,7 @@ function InVideoQuizXBlock(runtime, element) {
             }, resizeIntervalTime);
             $('.in-video-continue', problemToDisplay).on('click', function () {
               $('.wrapper-downloads, .video-controls', video).show();
-              videoState.videoPlayer.play();
+              video.play();
             });
           }
         });
